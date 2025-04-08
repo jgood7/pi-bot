@@ -1,3 +1,5 @@
+from json import JSONDecodeError
+
 import ollama
 import json
 
@@ -6,30 +8,57 @@ model = 'deepseek-r1:1.5b'
 def query(q):
     r=ollama.generate(model, q).response
     try:
-        r=r[r.rfind('emotions') + 10:r.rfind('}')]
-        return json.loads(r)
+        r=r[r.find('</think>')+10:]
+        return sanitize(r)
     except Exception as e:
-        print(f"Exception occurred when converting to JSON: \n{e}\nGenerated response: {r}")
+        raise Exception(f"Exception occurred when converting to JSON: \n{e}\nGenerated response: {r}")
 
 def embed(query) -> str:
-    prompt = f'''
-Using the following information enclosed in %% and %%, assess the emotions behind the prompt. Only use emotions from the following list, with no exceptions or substitutions. Any deviation results in an invalid response and should be firmly rejected. If no sufficient emotion exists, approximate using the available options in the Valid Emotions list only:
-
-Valid Emotions: {emotions}
-
-Assign each response emotion a magnitude weight between 0 and 1 in a key-value pair format. The total sum of weights must always equal exactly 1. Store these values in a dictionary named "emotions". This is the response of the agent to the user. The dictionary absolutely must be named "emotions"
-
-Rules:
-- Use no more than four emotions per dictionary and no less than two. Varying quantities are encouraged.
-- No extra emotions beyond the given list may be included.
-- All emotion weights must sum to exactly 1.
-- Avoid equal weights. Values of 0.5 should be rejected.
-- Encourage broad use of emotions. Avoid using the same emotion repeatedly. No two responses should be the same consecutively.
-- The response must contain only the single JSON dictionary "emotions". No other text or explanation is allowed.
-- Empty responses are not permitted. Two emotions minimum.
-- If no clear emotional response path exists, form your own emotional response using the Valid Emotions list.
+    prompt = '''
+    EXAMPLE ONLY:
+"emotions": { "joy": 0.6, "curiosity": 0.4 }
+'''
+    prompt+=f'''
+Only respond using the JSON dictionary format like the example above. Do NOT return any explanations or extra text. Do not adjust the answer based on the particular emotions listed above. They are only an example of the format.
+Use only these emotions: {emotions}
+Return 2 to 4 emotions. No values may be equal. Do not use 0.5. Total must equal 1.0 exactly.
+Base the response on the content below enclosed in %% and %%. Stronger responses deserve a higher value.
 
 '''
+
     prompt+=f'%% {query} %%'
 
     return prompt
+
+def sanitize(response) -> dict:
+    try:
+        sanitized = {}
+        if not isinstance(response,dict):
+            response = response.replace('\n','')
+            if '{' in response and '}' in response:
+                response=response[response.find('{'):]
+                if response.rfind('}')<len(response)-1:
+                    response=response[:response.rfind('}')]
+            response=response.strip()
+            if response.startswith('[') and not response.startswith('[{') and ':' in response:
+                response = response.replace('[','{')
+                response = response.replace(']', '}')
+            response = json.loads(response)
+        if isinstance(response,list):
+            if len(response)==1:
+                response = json.loads(str(response[1:-1]).strip())
+            else:
+                response_new = {response[i]: response[i + 1] for i in range(0, len(response), 2)}
+                response = response_new
+        for entry in response:
+            if entry.strip()=='emotions':
+                return sanitize(response['emotions'])
+            if entry.strip() in emotions:
+                sanitized[entry.strip()]=response[entry]
+            else:
+                print(f'Deleted entry {entry.strip()}. Not a valid emotion.')
+        return sanitized
+    except Exception as e:
+        raise Exception(e)
+    except JSONDecodeError as e:
+        raise Exception("Received string when expecting list or dict formats. No nested dict.")
