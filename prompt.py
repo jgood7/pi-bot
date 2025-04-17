@@ -2,16 +2,19 @@ from json import JSONDecodeError
 
 import ollama
 import json
+import os
 
 emotions=['admiration','amusement','anger','caring','confusion','curiosity','fear','gratitude','joy','sadness']
 model = 'deepseek-r1:1.5b'
 def query(q):
-    r=ollama.generate(model, q).response
-    try:
-        r=r[r.find('</think>')+10:]
-        return sanitize(r)
-    except Exception as e:
-        raise Exception(f"Exception occurred when converting to JSON: \n{e}\nGenerated response: {r}")
+    MAX_RETRIES=int(os.getenv('MAX_RETRIES',2))
+    for attempt in range(MAX_RETRIES):
+        try:
+            r=ollama.generate(model, q).response
+            r=r[r.find('</think>')+10:]
+            return sanitize(r)
+        except Exception as e:
+            print(f"Exception occurred when converting to JSON: \n{e}\nGenerated response: {r}\nAttempt {attempt+1}")
 
 def embed(query) -> str:
     prompt = '''
@@ -21,7 +24,8 @@ def embed(query) -> str:
     prompt+=f'''
 Only respond using the JSON dictionary format like the example above. Do NOT return any explanations or extra text. Do not adjust the answer based on the particular emotions listed above. They are only an example of the format.
 Use only these emotions: {emotions}
-Return 2 to 4 emotions. No values may be equal. Do not use 0.5. Total must equal 1.0 exactly.
+Return 2 to 4 emotions. Each may have a weight of up to 1.0 exactly. Exactly one emotion must be greater than any other.
+Your name is Mercury. You are friendly under normal circumstances.
 Base the response on the content below enclosed in %% and %%. Stronger responses deserve a higher value.
 
 '''
