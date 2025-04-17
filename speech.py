@@ -3,16 +3,18 @@ import sys
 import json
 import pyaudio
 from vosk import Model, KaldiRecognizer
+import parse
 
 p = pyaudio.PyAudio()
-stream=p.open(format=pyaudio.paInt16, channels=1, rate=16000, input=True, frames_per_buffer=8000)
+stream=''
 model=Model
 recognizer=KaldiRecognizer
 
 def load():
     global model
     global recognizer
-
+    global stream
+    stream = p.open(format=pyaudio.paInt16, channels=1, rate=16000, input=True, frames_per_buffer=8000)
     model_path = "vosk-model-en-us-0.22"
     if not os.path.exists(model_path):
         print(f"Model not found at {model_path}")
@@ -31,6 +33,8 @@ def main():
             if recognizer.AcceptWaveform(data):
                 result = json.loads(recognizer.Result())
                 print("Input:", result.get("text", ""))
+                if result:
+                    parse.main()
     except KeyboardInterrupt:
         print("Stopped.")
 
