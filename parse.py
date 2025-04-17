@@ -5,7 +5,7 @@ import ast
 
 def main(query:str):
     start = time.time()
-    response = prompt.query(prompt.embed(query)) #Embed query into prompt, evaluate, and cast to dict
+    response = prompt.query(prompt.embed(query)) #Embed query into prompt, evaluate
     end = time.time()
     emotions={}
     for e in prompt.emotions:
