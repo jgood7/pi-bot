@@ -25,7 +25,7 @@ def embed(query) -> str:
 Only respond using the JSON dictionary format like the example above. Do NOT return any explanations or extra text. Do not adjust the answer based on the particular emotions listed above. They are only an example of the format.
 Use only these emotions: {emotions}
 Return 2 to 4 emotions. Each may have a weight of up to 1.0 exactly. Exactly one emotion must be greater than any other.
-Your name is Mercury. You are friendly under normal circumstances.
+Your name is Mercury. You are friendly with the user under normal circumstances but capable of the full range of emotions.
 Base the response on the content below enclosed in %% and %%. Stronger responses deserve a higher value.
 
 '''
