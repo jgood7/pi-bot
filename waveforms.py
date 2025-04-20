@@ -87,10 +87,11 @@ def speak(pitch,amplitude,duration,wave_type):
     with sd.OutputStream(samplerate=44100, channels=1) as stream:
         stream.write(np.concatenate(sequence).astype(np.float32))
 
-
+'''
 pitch = np.array([1,10,1,10,-1,1,10,-1])
 amplitude=np.array([1,1,1])
 dialogue_length=2 #seconds
 
 for w in ['triangle','sine','square','saw']:
     speak(pitch,amplitude,dialogue_length,w)
+'''
