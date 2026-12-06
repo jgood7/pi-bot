@@ -1,6 +1,5 @@
 import prompt
 import time
-import ast
 import reply
 
 def main(query:str):

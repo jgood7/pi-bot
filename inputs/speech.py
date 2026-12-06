@@ -1,14 +1,13 @@
 import whisper
 import sounddevice as sd
-import numpy as np
 import tempfile
 from scipy.io import wavfile
 import time
-import parse  # your existing module
+import parse
 import os
 
 # Load model once
-model = whisper.load_model("base")  # "small" or "medium" is better
+model = whisper.load_model("base")
 
 def record_audio(duration=5, samplerate=16000):
     print(f"Recording for {duration}s...")
@@ -35,10 +34,6 @@ def main():
             text = transcribe_audio(audio, sr)
             if text:
                 text = text.lower().strip()
-                if text.startswith("the"):
-                    text = text[4:]
-                if text.endswith("the"):
-                    text = text[:-4]
                 print("Input:", text)
                 parse.main(text)
             time.sleep(0.5)  # Short pause before next recording
