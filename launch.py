@@ -4,8 +4,10 @@ from dotenv import load_dotenv
 from inputs import speech, text
 
 load_dotenv()
-ACCEPTS_SPEECH = bool(os.getenv("ACCEPTS_SPEECH",False))
-if ACCEPTS_SPEECH:
+print(os.getenv("ACCEPTS_SPEECH","false"))
+ACCEPTS_SPEECH = os.getenv("ACCEPTS_SPEECH",False).lower()
+print(ACCEPTS_SPEECH)
+if ACCEPTS_SPEECH=="true":
     print("Loading speech module...")
     speech.main()
 else:
