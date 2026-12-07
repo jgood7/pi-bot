@@ -15,7 +15,7 @@ idna==3.10
 kiwisolver==1.4.8
 matplotlib==3.10.1
 numpy==2.2.4
-ollama==0.4.7
+ollama==0.6.5
 packaging==24.2
 pillow==11.1.0
 pycparser==2.22

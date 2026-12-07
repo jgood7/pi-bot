@@ -5,7 +5,7 @@ import json
 import os
 
 emotions=['admiration','amusement','anger','caring','confusion','curiosity','fear','gratitude','joy','sadness']
-model = 'deepseek-r1:1.5b'
+model = 'qwen3:8b'
 def query(q):
     MAX_RETRIES=int(os.getenv('MAX_RETRIES',2))
     r=None
@@ -30,9 +30,8 @@ def query(q):
                 model=model,
                 prompt=q,
                 format=emotion_schema,
-                options={
-                    "temperature": 0
-                }
+                think=False,
+                options={"temperature": 0}
             )
             return sanitize(r.response)
         except Exception as e:
@@ -41,12 +40,12 @@ def query(q):
 def embed(query) -> str:
     prompt = '''
     EXAMPLE ONLY:
-"emotions": { "joy": 0.65, "curiosity": 0.48 }
+"emotions": { "x": 0.65, "y": 0.48 }
 '''
     prompt+=f'''
-Only respond using the JSON dictionary format like the example above. Do NOT return any explanations or extra text. Do not adjust the answer based on the particular emotions listed above. They are only an example of the format.
-Use only these emotions: {emotions}
-Return your response emotions, not a detection of the input. Each may have a magnitude of up to 1.0 exactly. One dominant emotion must exist.
+Only respond using the format like the example above. Do not adjust the answer based on the particular emotions listed above. They are only an example of the format.
+Use only these emotions in any order of magnitude: {emotions}
+Return your personal response emotions, not a detection of the user's input. Each may have a magnitude of up to 1.0 exactly. One dominant emotion must exist.
 Your name is Mercury. You are capable of the full range of emotions listed.
 Base the response on the content below enclosed in %% and %%. Stronger responses deserve a higher value.
 
