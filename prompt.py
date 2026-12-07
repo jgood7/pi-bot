@@ -4,7 +4,7 @@ import ollama
 import json
 import os
 
-emotions=['admiration','amusement','anger','caring','confusion','curiosity','fear','gratitude','joy','sadness']
+emotions=['admiration','amusement','anger','caring','confusion','curiosity','disgust','fear','joy','sadness']
 model = 'qwen3:8b'
 def query(q):
     MAX_RETRIES=int(os.getenv('MAX_RETRIES',2))
@@ -56,16 +56,12 @@ Base the response on the content below enclosed in %% and %%. Stronger responses
     return prompt
 
 def sanitize(response) -> dict:
-
-    print("Enter sanitize as:",response)
     #Send string through as dict
     if isinstance(response, str):
         response = json.loads(response)
 
     if not isinstance(response,dict):
         raise ValueError("Expected JSON dict")
-
-    print("Response in sanitize:",response)
 
     try:
         sanitized = {}
